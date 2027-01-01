@@ -43,7 +43,7 @@
   .stage-wrap{margin-top:56px}
   .stage{display:grid; grid-template-columns:1fr 336px; gap:0; border:1px solid #e3e5e8; border-radius:var(--r-card); overflow:hidden; background:#fff; min-height:460px}
   .stage-top{grid-column:1/-1; display:flex; align-items:center; gap:6px; padding:10px 14px; border-bottom:1px solid #e3e5e8; background:var(--surface)}
-  .tab{border:0; background:transparent; padding:8px 12px; border-radius:8px; font:inherit; font-size:14px; font-weight:600; color:var(--muted); cursor:pointer}
+  .tab{border:0; white-space:nowrap; background:transparent; padding:8px 12px; border-radius:8px; font:inherit; font-size:14px; font-weight:600; color:var(--muted); cursor:pointer}
   .tab[aria-selected="true"]{background:#fff; color:var(--ink); box-shadow:0 1px 2px rgba(16,20,24,.12)}
   .stage-top .name{margin-left:auto; font-size:13px; color:var(--muted)}
   .draw{position:relative; background:#fbfbfc; padding:16px; display:flex; align-items:center; justify-content:center}
@@ -57,7 +57,7 @@
   .meter{background:var(--surface); border-radius:var(--r-control); padding:12px 14px; display:grid; gap:10px}
   .meter div{display:flex; justify-content:space-between; font-size:14px}
   .meter b{font-weight:600; font-variant-numeric:tabular-nums}
-  .flag{font-size:13px; padding:8px 10px; border-radius:8px; background:#eef7f1; color:#0b6e4f}
+  .flag{font-size:13px; line-height:1.35; padding:8px 10px; border-radius:8px; background:#eef7f1; color:#0b6e4f}
   .flag.bad{background:#fdecea; color:#b4231c}
   .side .btn{height:42px; font-size:14px}
   .sec{padding:var(--pad) 0}
@@ -94,6 +94,9 @@
     .hero{padding-top:40px}
     .nav nav a:not(.only){display:none}
     .stage{grid-template-columns:1fr}
+    .stage-top .name{display:none}
+    .draw{padding:10px; min-height:200px}
+    .draw svg{max-height:none}
     .side{border-left:0; border-top:1px solid #e3e5e8}
     .sec .hd{grid-template-columns:1fr; gap:16px; margin-bottom:32px}
     .row{grid-template-columns:1fr; gap:16px}
@@ -290,7 +293,7 @@
       g.appendChild(svgEl("rect", {x:cx-w/2, y:cy-hgt/2, width:w, height:hgt, fill:"#fff", stroke:"#101418", "stroke-width":2}));
       g.appendChild(svgEl("line", {x1:cx-w/2, y1:cy, x2:cx+w/2, y2:cy, stroke:"#c9ccd1", "stroke-width":1, "stroke-dasharray":"10 8"}));
       dim(g, cx-w/2, cy-hgt/2-30, cx+w/2, cy-hgt/2-30, P.L.toFixed(2) + " m", 8);
-      dim(g, cx+w/2+34, cy-hgt/2, cx+w/2+34, cy+hgt/2, P.b + " cm", 0);
+      dim(g, cx+w/2+56, cy-hgt/2, cx+w/2+56, cy+hgt/2, P.b + " cm", 0);
       g.appendChild(txt(cx, 64, "VUE EN PLAN — POUTRE 01", 14, "middle", "#5a636e", 600));
     }
     else if(view === "coffrage"){
@@ -298,7 +301,7 @@
       g.appendChild(svgEl("rect", {x:cx-bw/2, y:cy-bh/2, width:bw, height:bh, fill:"#fff", stroke:"#101418", "stroke-width":2}));
       g.appendChild(svgEl("rect", {x:cx-bw/2+10, y:cy-bh/2+10, width:bw-20, height:bh-20, fill:"none", stroke:"#c9ccd1", "stroke-width":1, "stroke-dasharray":"8 6"}));
       dim(g, cx-bw/2, cy+bh/2+28, cx+bw/2, cy+bh/2+28, P.b + " cm", 8);
-      dim(g, cx+bw/2+34, cy-bh/2, cx+bw/2+34, cy+bh/2, P.h + " cm", 0);
+      dim(g, cx+bw/2+56, cy-bh/2, cx+bw/2+56, cy+bh/2, P.h + " cm", 0);
       g.appendChild(txt(cx, 64, "COUPE DE COFFRAGE — ENROBAGE 3 cm", 14, "middle", "#5a636e", 600));
     }
     else {
