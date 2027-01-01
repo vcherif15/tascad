@@ -1,0 +1,17 @@
+{
+  "brief": "SaaS software alternative to AutoCAD for Algerian civil engineering offices, Algiers, French",
+  "direction": "product",
+  "scope": ".saas",
+  "reference": null,
+  "overrides": {},
+  "id": "product",
+  "name": "Product (software)",
+  "domains": ["saas", "app", "software"],
+  "mood": "Show the product, not metaphors",
+  "type": {"display": "Onest", "body": "Onest", "displayWeight": 600, "h1Mobile": 38, "h1Desktop": 64, "h2Desktop": 38, "body_px": 17, "leading": 1.06, "tracking": "-0.03em"},
+  "color": {"bg": "#ffffff", "surface": "#f4f5f6", "ink": "#101418", "muted": "#5a636e", "accent": "#0b6e4f", "accentInk": "#ffffff", "deep": "#101418", "deepInk": "#ffffff", "pop": "#d7f55a"},
+  "radius": {"control": "10px", "card": "16px", "media": "12px"},
+  "layout": {"container": 1200, "sectionPadMobile": 72, "sectionPadDesktop": 112, "hero": "H3", "sections": ["S4", "S11", "S12"]},
+  "motion": {"ease": "cubic-bezier(0.44, 0, 0.56, 1)", "duration": "0.25s", "entrance": "no scroll theatrics; motion only answers a user action"},
+  "never": ["purple-blue gradients", "glowing orbs", "bento grid of fake charts", "sparkle icons"]
+}

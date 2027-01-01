@@ -1,0 +1,13 @@
+/* GENERATED from design.lock.json (product). Do not edit: change the lock and re-run. */
+.saas {
+  --bg: #ffffff; --surface: #f4f5f6; --ink: #101418; --muted: #5a636e;
+  --accent: #0b6e4f; --accent-ink: #ffffff; --deep: #101418; --deep-ink: #ffffff; --pop: #d7f55a;
+  --r-control: 10px; --r-card: 16px; --r-media: 12px;
+  --f-display: "Onest Variable", "Onest", sans-serif; --f-body: "Onest Variable", "Onest", sans-serif;
+  --w-display: 600; --lh-display: 1.06; --ls-display: -0.03em;
+  --h1: clamp(38px, 4.44vw, 64px);
+  --h2: clamp(29px, 2.64vw, 38px);
+  --body: 17px; --container: 1200px;
+  --pad: clamp(72px, 8vw, 112px);
+  --ease: cubic-bezier(0.44, 0, 0.56, 1); --dur: 0.25s;
+}
