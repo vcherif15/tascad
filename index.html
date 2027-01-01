@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tascad — dessin technique et métré pour le génie civil algérien</title>
+<meta name="description" content="Tascad : plans d'exécution, coffrage et ferraillage, métré calculé selon le BAEL 91, dans le navigateur.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;overflow-x:hidden}
+  body{background:var(--bg); color:var(--ink); font-family:var(--f-body); font-size:var(--body); line-height:1.5}
+  .saas{background:var(--bg); color:var(--ink)}
+  a{color:inherit}
+  .wrap{max-width:var(--container); margin:0 auto; padding:0 40px}
+  h1,h2{font-family:var(--f-display); font-weight:var(--w-display); margin:0}
+  h1{font-size:var(--h1); line-height:var(--lh-display); letter-spacing:var(--ls-display)}
+  h2{font-size:var(--h2); line-height:1.1; letter-spacing:-.02em}
+  p{margin:0}
+  .muted{color:var(--muted)}
+  .nav{height:76px; display:flex; align-items:center; gap:32px; background:var(--bg)}
+  .nav .logo{display:flex; align-items:center; gap:12px; text-decoration:none}
+  .nav .logo svg{display:block}
+  .nav nav{margin-left:auto; display:flex; gap:28px}
+  .nav nav a{color:var(--muted); text-decoration:none; font-size:15px}
+  .nav nav a:hover{color:var(--ink)}
+  .btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; height:48px; padding:0 20px;
+       border-radius:var(--r-control); border:1px solid var(--ink); background:var(--ink); color:var(--deep-ink);
+       font-weight:600; font-size:15px; text-decoration:none; cursor:pointer; transition:transform var(--dur) var(--ease), opacity var(--dur) var(--ease)}
+  .btn:hover{opacity:.88}
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:transparent; color:var(--ink); border-color:var(--ink)}
+  .btn.accent{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+  :focus-visible{outline:2px solid var(--accent); outline-offset:3px}
+  .hero{padding-top:72px; padding-bottom:0}
+  .hero .top{display:grid; grid-template-columns:6fr 6fr; gap:48px; align-items:end}
+  .hero .acts{display:flex; gap:12px; flex-wrap:wrap; margin-top:28px}
+  .hero .lead{font-size:19px; line-height:1.45; color:var(--muted); max-width:46ch}
+  .stage-wrap{margin-top:56px}
+  .stage{display:grid; grid-template-columns:1fr 336px; gap:0; border:1px solid #e3e5e8; border-radius:var(--r-card); overflow:hidden; background:#fff; min-height:460px}
+  .stage-top{grid-column:1/-1; display:flex; align-items:center; gap:6px; padding:10px 14px; border-bottom:1px solid #e3e5e8; background:var(--surface)}
+  .tab{border:0; background:transparent; padding:8px 12px; border-radius:8px; font:inherit; font-size:14px; font-weight:600; color:var(--muted); cursor:pointer}
+  .tab[aria-selected="true"]{background:#fff; color:var(--ink); box-shadow:0 1px 2px rgba(16,20,24,.12)}
+  .stage-top .name{margin-left:auto; font-size:13px; color:var(--muted)}
+  .draw{position:relative; background:#fbfbfc; padding:16px; display:flex; align-items:center; justify-content:center}
+  .draw svg{width:100%; height:auto; max-height:396px}
+  .side{border-left:1px solid #e3e5e8; padding:18px 18px 20px; display:flex; flex-direction:column; gap:12px}
+  .side h3{font-size:14px; font-weight:600; margin:0; letter-spacing:.01em}
+  .f{display:grid; grid-template-columns:1fr 92px; gap:8px; align-items:center}
+  .f label{font-size:13.5px; color:var(--muted)}
+  .f input,.f select{height:36px; padding:0 8px; border:1px solid #d8dbe0; border-radius:8px; font:inherit; font-size:14px; width:100%; background:#fff; color:var(--ink)}
+  .f input:invalid{border-color:#b4231c}
+  .meter{background:var(--surface); border-radius:var(--r-control); padding:12px 14px; display:grid; gap:10px}
+  .meter div{display:flex; justify-content:space-between; font-size:14px}
+  .meter b{font-weight:600; font-variant-numeric:tabular-nums}
+  .flag{font-size:13px; padding:8px 10px; border-radius:8px; background:#eef7f1; color:#0b6e4f}
+  .flag.bad{background:#fdecea; color:#b4231c}
+  .side .btn{height:42px; font-size:14px}
+  .sec{padding:var(--pad) 0}
+  .sec .hd{display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:end; margin-bottom:48px}
+  .sec .hd p{color:var(--muted)}
+  .ledger{display:grid; gap:12px}
+  .row{display:grid; grid-template-columns:240px 1fr auto; gap:28px; align-items:center; background:var(--surface); border-radius:var(--r-card); padding:18px; text-decoration:none}
+  .row:hover{background:#eef0f2}
+  .row .thumb{width:240px; height:160px; border-radius:var(--r-media); background:#fff; display:flex; align-items:center; justify-content:center; border:1px solid #e3e5e8}
+  .row .thumb svg{width:100%; height:100%}
+  .row h3{font-family:var(--f-display); font-weight:600; font-size:32px; letter-spacing:-.02em; margin:0 0 4px}
+  .row p{color:var(--muted); font-size:15.5px; max-width:62ch}
+  .row .right{font-size:14px; color:var(--muted); text-align:right; white-space:nowrap}
+  .split{display:grid; grid-template-columns:5fr 7fr; gap:48px; align-items:start}
+  form.demo{background:var(--surface); border-radius:var(--r-card); padding:28px}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  .fl{display:flex; flex-direction:column; gap:6px; margin-bottom:16px}
+  .fl label{font-size:13.5px; color:var(--muted)}
+  .fl input,.fl select{height:52px; padding:0 12px; border:1px solid #d8dbe0; border-radius:var(--r-control); font:inherit; font-size:16px; background:#fff}
+  .fl .err{color:#b4231c; font-size:13px; display:none}
+  .fl.invalid input,.fl.invalid select{border-color:#b4231c}
+  .fl.invalid .err{display:block}
+  .sent{display:none; gap:8px}
+  .sent b{font-family:var(--f-display); font-weight:600}
+  footer{background:var(--deep); color:var(--deep-ink); padding:var(--pad) 0 40px}
+  footer .mark{font-family:var(--f-display); font-weight:600; font-size:clamp(56px, 9vw, 132px); letter-spacing:-.04em; line-height:.9; margin-bottom:40px}
+  footer .cols{display:grid; grid-template-columns:1fr 1fr 2fr; gap:32px; border-top:1px solid rgba(255,255,255,.18); padding-top:32px}
+  footer a{color:rgba(255,255,255,.82); text-decoration:none; display:block; margin-bottom:10px; font-size:15px}
+  footer a:hover{color:#fff}
+  footer .note{color:rgba(255,255,255,.6); font-size:13.5px; max-width:52ch}
+  @media (max-width:980px){
+    .wrap{padding:0 24px}
+    .hero .top{grid-template-columns:1fr; gap:24px}
+    .hero{padding-top:40px}
+    .nav nav a:not(.only){display:none}
+    .stage{grid-template-columns:1fr}
+    .side{border-left:0; border-top:1px solid #e3e5e8}
+    .sec .hd{grid-template-columns:1fr; gap:16px; margin-bottom:32px}
+    .row{grid-template-columns:1fr; gap:16px}
+    .row .thumb{width:100%; height:180px}
+    .row .right{text-align:left}
+    .split{grid-template-columns:1fr}
+    .grid2{grid-template-columns:1fr}
+    footer .cols{grid-template-columns:1fr; gap:24px}
+  }
+</style>
+</head>
+<body class="saas">
+
+<div class="wrap">
+  <div class="nav">
+    <a class="logo" href="#" aria-label="Tascad, accueil">
+      <svg width="34" height="34" viewBox="0 0 72 72" aria-hidden="true"><g fill="none" stroke="#0b6e4f" stroke-width="6"><rect x="4" y="4" width="64" height="64" rx="10"/><path d="M4 36h64M36 4v64"/></g><circle cx="36" cy="36" r="5" fill="#d7f55a"/></svg>
+      <span style="font-family:var(--f-display);font-weight:600;font-size:22px;letter-spacing:-.02em">tascad</span>
+    </a>
+    <nav aria-label="Sections">
+      <a href="#essai">Essayer</a>
+      <a href="#ouvrages">Ouvrages</a>
+      <a href="#demo" class="only">Demander une démo</a>
+    </nav>
+  </div>
+</div>
+
+<main>
+  <section class="hero wrap" id="haut">
+    <div class="top">
+      <h1>Dessiner, quantifier, exporter sans quitter le BAEL</h1>
+      <div>
+        <p class="lead">Un logiciel de dessin technique pensé pour les bureaux d'études algériens : plans d'exécution, coffrage et ferraillage, et le métré qui se calcule pendant que vous dessinez.</p>
+        <div class="acts">
+          <a class="btn accent" href="#essai">Essayer dans le navigateur</a>
+          <a class="btn ghost" href="#demo">Demander une démonstration</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-wrap" id="essai">
+      <div class="stage">
+        <div class="stage-top">
+          <button class="tab" data-view="plan" aria-selected="true">Plan</button>
+          <button class="tab" data-view="coffrage" aria-selected="false">Coffrage</button>
+          <button class="tab" data-view="ferraillage" aria-selected="false">Ferraillage</button>
+          <span class="name">Poutre 01 — échelle 1/50</span>
+        </div>
+        <div class="draw"><svg id="canvas" viewBox="0 0 760 400" role="img" aria-label="Plan de la poutre, coté"></svg></div>
+        <div class="side">
+          <h3>Paramètres</h3>
+          <div class="f"><label for="L">Portée (m)</label><input id="L" type="number" min="1" max="12" step="0.05" value="4.5"></div>
+          <div class="f"><label for="b">Largeur b (cm)</label><input id="b" type="number" min="15" max="60" step="5" value="30"></div>
+          <div class="f"><label for="h">Hauteur h (cm)</label><input id="h" type="number" min="20" max="120" step="5" value="45"></div>
+          <div class="f"><label for="nb">Barres tendues</label><input id="nb" type="number" min="2" max="10" step="1" value="4"></div>
+          <div class="f"><label for="phi">Diamètre (mm)</label><input id="phi" type="number" min="8" max="32" step="1" value="16"></div>
+          <div class="f"><label for="st">Cadres st (cm)</label><input id="st" type="number" min="5" max="30" step="1" value="15"></div>
+          <div class="f"><label for="fe">Acier fe (MPa)</label><input id="fe" type="number" min="400" max="500" step="100" value="400"></div>
+
+          <div class="meter" aria-live="polite">
+            <div><span>Volume béton</span><b id="m-conc">—</b></div>
+            <div><span>Acier longitudinal</span><b id="m-steel">—</b></div>
+            <div><span>Section As</span><b id="m-as">—</b></div>
+            <div><span>As min BAEL</span><b id="m-asmin">—</b></div>
+            <div><span>Cadres</span><b id="m-stir">—</b></div>
+          </div>
+          <div class="flag" id="flag">Vérification en cours</div>
+          <button class="btn ghost" id="export">Exporter le métré (CSV)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec wrap" id="ouvrages">
+    <div class="hd">
+      <h2>Quatre ouvrages, un seul modèle de calcul</h2>
+      <p class="muted">Chaque ouvrage porte ses règles : section, enrobage, ancrage, armatures minimales et maximales. Le dessin et le métré sortent du même modèle, donc ils ne divergent jamais.</p>
+    </div>
+    <div class="ledger">
+      <a class="row" href="#essai">
+        <div class="thumb" data-icon="beam"></div>
+        <div><h3>Poutre continue</h3><p>Section rectangulaire, appuis simples ou continus, ferraillage longitudinal et cadres de couture.</p></div>
+        <div class="right">BAEL 91 · EC02</div>
+      </a>
+      <a class="row" href="#essai">
+        <div class="thumb" data-icon="column"></div>
+        <div><h3>Poteau</h3><p>Compression simple, élancement calculé, armatures minimales et maximales vérifiées.</p></div>
+        <div class="right">BAEL 91 · EC02</div>
+      </a>
+      <a class="row" href="#essai">
+        <div class="thumb" data-icon="slab"></div>
+        <div><h3>Dalle pleine</h3><p>Portée courte ou longue, deux sens, panneaux de ferraillage et recouvrements.</p></div>
+        <div class="right">BAEL 91 · EC02</div>
+      </a>
+      <a class="row" href="#essai">
+        <div class="thumb" data-icon="footing"></div>
+        <div><h3>Semelle isolée</h3><p>Diffusion des charges, treillis, enrobage et ancrage des attentes.</p></div>
+        <div class="right">RPA 2024</div>
+      </a>
+    </div>
+  </section>
+
+  <section class="sec wrap" id="demo">
+    <div class="split">
+      <div>
+        <h2>Voir Tascad sur un de vos plans</h2>
+        <p class="muted" style="margin-top:16px; max-width:40ch">Une démonstration dure trente minutes, sur un ouvrage que vous connaissez. Vous ressortez avec le plan, le métré et le fichier CSV de votre propre exemple.</p>
+      </div>
+      <form class="demo" id="demoForm" novalidate>
+        <div class="grid2">
+          <div class="fl"><label for="nom">Nom</label><input id="nom" name="nom" autocomplete="name" required><span class="err">Indiquez votre nom.</span></div>
+          <div class="fl"><label for="org">Organisme</label><input id="org" name="org" autocomplete="organization"><span class="err"></span></div>
+        </div>
+        <div class="grid2">
+          <div class="fl"><label for="ville">Ville</label><input id="ville" name="ville" placeholder="Alger" required><span class="err">Indiquez votre ville.</span></div>
+          <div class="fl"><label for="type">Type d'ouvrage</label>
+            <select id="type" name="type"><option>Poutre</option><option>Poteau</option><option>Dalle</option><option>Semelle</option><option>Mixte</option></select>
+            <span class="err"></span></div>
+        </div>
+        <div class="fl"><label for="mail">Courriel</label><input id="mail" name="mail" type="email" autocomplete="email" required><span class="err">Indiquez une adresse valide.</span></div>
+        <button class="btn accent" type="submit" style="width:100%">Envoyer la demande</button>
+        <div class="sent" id="sent" role="status">
+          <b>Demande enregistrée.</b>
+          <p class="muted" id="sentTxt"></p>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="mark">tascad</div>
+    <div class="cols">
+      <div>
+        <a href="#essai">Essayer l'outil</a>
+        <a href="#ouvrages">Ouvrages types</a>
+        <a href="#demo">Demander une démo</a>
+      </div>
+      <div>
+        <a href="https://github.com/vcherif15" target="_blank" rel="noopener">Code et essais</a>
+        <a href="#haut">Haut de page</a>
+      </div>
+      <p class="note">Maquette de démonstration : les organismes, les captures et les chiffres de cette page sont des exemples. Tascad n'est pas encore commercialisé ; aucun prix, aucune référence client et aucun chiffre d'usage ne sont affichés.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var KEY = "tascad-params-v1";
+  var view = "plan";
+  var P = { L:4.5, b:30, h:45, nb:4, phi:16, st:15, fe:400 };
+
+  try{ var raw = localStorage.getItem(KEY); if(raw) P = Object.assign(P, JSON.parse(raw)); }catch(e){}
+  ["L","b","h","nb","phi","st","fe"].forEach(function(k){ if($(k)) $(k).value = P[k]; });
+
+  var SV = "http://www.w3.org/2000/svg";
+  function svgEl(tag, attrs){
+    var e = document.createElementNS(SV, tag);
+    for(var k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+  function txt(x, y, s, size, anchor, fill, weight){
+    var t = svgEl("text", {x:x, y:y, "font-size":size||12, "text-anchor":anchor||"middle",
+      fill:fill||"#101418", "font-family":"Onest, sans-serif", "font-weight":weight||500});
+    t.textContent = s; return t;
+  }
+  function dim(g, x1, y1, x2, y2, label, off){
+    g.appendChild(svgEl("line", {x1:x1, y1:y1, x2:x2, y2:y2, stroke:"#0b6e4f", "stroke-width":1}));
+    var dx = Math.sign(x2-x1) || 1, dy = Math.sign(y2-y1) || 1;
+    [[x1,y1],[x2,y2]].forEach(function(p){
+      g.appendChild(svgEl("line", {x1:p[0], y1:p[1], x2:p[0]+(x2===x1?10:0)*dx, y2:p[1]+(y2===y1?10:0)*dy, stroke:"#0b6e4f", "stroke-width":1}));
+    });
+    g.appendChild(txt((x1+x2)/2, (y1+y2)/2 - (off||6), label, 13, "middle", "#0b6e4f", 600));
+  }
+
+  function draw(){
+    var svg = $("canvas");
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    var g = svgEl("g", {});
+    svg.appendChild(g);
+
+    for(var i=0;i<=38;i++){
+      g.appendChild(svgEl("line", {x1:i*20, y1:0, x2:i*20, y2:400, stroke:"#eef0f2", "stroke-width":1}));
+      g.appendChild(svgEl("line", {x1:0, y1:i*20, x2:760, y2:i*20, stroke:"#eef0f2", "stroke-width":1}));
+    }
+
+    var cx = 380, cy = 200;
+    if(view === "plan"){
+      var w = 560, hgt = 120;
+      g.appendChild(svgEl("rect", {x:cx-w/2, y:cy-hgt/2, width:w, height:hgt, fill:"#fff", stroke:"#101418", "stroke-width":2}));
+      g.appendChild(svgEl("line", {x1:cx-w/2, y1:cy, x2:cx+w/2, y2:cy, stroke:"#c9ccd1", "stroke-width":1, "stroke-dasharray":"10 8"}));
+      dim(g, cx-w/2, cy-hgt/2-30, cx+w/2, cy-hgt/2-30, P.L.toFixed(2) + " m", 8);
+      dim(g, cx+w/2+34, cy-hgt/2, cx+w/2+34, cy+hgt/2, P.b + " cm", 0);
+      g.appendChild(txt(cx, 64, "VUE EN PLAN — POUTRE 01", 14, "middle", "#5a636e", 600));
+    }
+    else if(view === "coffrage"){
+      var bw = 200, bh = 240;
+      g.appendChild(svgEl("rect", {x:cx-bw/2, y:cy-bh/2, width:bw, height:bh, fill:"#fff", stroke:"#101418", "stroke-width":2}));
+      g.appendChild(svgEl("rect", {x:cx-bw/2+10, y:cy-bh/2+10, width:bw-20, height:bh-20, fill:"none", stroke:"#c9ccd1", "stroke-width":1, "stroke-dasharray":"8 6"}));
+      dim(g, cx-bw/2, cy+bh/2+28, cx+bw/2, cy+bh/2+28, P.b + " cm", 8);
+      dim(g, cx+bw/2+34, cy-bh/2, cx+bw/2+34, cy+bh/2, P.h + " cm", 0);
+      g.appendChild(txt(cx, 64, "COUPE DE COFFRAGE — ENROBAGE 3 cm", 14, "middle", "#5a636e", 600));
+    }
+    else {
+      var bw2 = 200, bh2 = 240, d = 26;
+      g.appendChild(svgEl("rect", {x:cx-bw2/2, y:cy-bh2/2, width:bw2, height:bh2, fill:"#f4f5f6", stroke:"#101418", "stroke-width":2}));
+      var sx = cx-bw2/2 + d;
+      var perRow = Math.max(1, Math.round(P.nb/2));
+      for(var r2=0;r2<2;r2++){
+        for(var c2=0;c2<perRow;c2++){
+          var span = (bw2 - 2*d) / Math.max(1, perRow-1 || 1);
+          var x2 = sx + 6 + c2 * span * 0.92;
+          var y2 = cy - bh2/2 + d + 6 + r2*22;
+          g.appendChild(svgEl("circle", {cx:Math.min(x2, cx+bw2/2-20), cy:y2, r:P.phi/2*0.9, fill:"#d7f55a", stroke:"#0b6e4f", "stroke-width":1.5}));
+        }
+      }
+      var st = Math.max(6, P.st);
+      for(var y3=cy-bh2/2+12; y3<cy+bh2/2-6; y3+=st){
+        g.appendChild(svgEl("line", {x1:cx-bw2/2+8, y1:y3, x2:cx+bw2/2-8, y2:y3, stroke:"#0b6e4f", "stroke-width":1, opacity:.5}));
+      }
+      g.appendChild(txt(cx, 64, "FERRAILLAGE — " + P.nb + " HA " + P.phi + " · CADRES " + P.st + " cm", 14, "middle", "#5a636e", 600));
+    }
+    return svg;
+  }
+
+  function compute(){
+    var L = Number(P.L), b = Number(P.b), h = Number(P.h), nb = Number(P.nb), phi = Number(P.phi), st = Number(P.st), fe = Number(P.fe);
+    var d = h - 3 - 0.5*phi/10 - 0.5;
+    var As = nb * Math.PI * Math.pow(phi/10, 2) / 4;
+    var ft28 = 2.1;
+    var AsMin = 0.23 * b * d * ft28 / fe;
+    var AsMax = 0.04 * b * h;
+    var vol = (b/100) * (h/100) * L;
+    var lin = Math.pow(phi, 2) / 162;
+    var anc = 40 * phi/1000;
+    var steel = nb * (L + 2*anc) * lin;
+    var nStir = Math.floor(L*100 / st) + 1;
+    var perim = 2*((b - 6) + (h - 6)) / 100;
+    var stirSteel = nStir * perim * (Math.pow(8,2)/162);
+
+    $("m-conc").textContent = vol.toFixed(3) + " m³";
+    $("m-steel").textContent = (steel + stirSteel).toFixed(1) + " kg";
+    $("m-as").textContent = As.toFixed(2) + " cm²";
+    $("m-asmin").textContent = AsMin.toFixed(2) + " cm²";
+    $("m-stir").textContent = nStir + " × HA8";
+    var flag = $("flag");
+    if(As < AsMin){
+      flag.className = "flag bad";
+      flag.textContent = "Section insuffisante : " + As.toFixed(2) + " cm² < As min " + AsMin.toFixed(2) + " cm². Augmentez le nombre de barres ou le diamètre.";
+    } else if(As > AsMax){
+      flag.className = "flag bad";
+      flag.textContent = "Section excessive : " + As.toFixed(2) + " cm² > 4 % de la section (" + AsMax.toFixed(1) + " cm²).";
+    } else {
+      flag.className = "flag";
+      flag.textContent = "Ferraillage dans les limites BAEL — d ≈ " + d.toFixed(1) + " cm.";
+    }
+    return { vol:vol, steel:steel + stirSteel, As:As, AsMin:AsMin, d:d, nStir:nStir };
+  }
+
+  function refresh(){
+    draw();
+    var r = compute();
+    try{ localStorage.setItem(KEY, JSON.stringify(P)); }catch(e){}
+    return r;
+  }
+
+  ["L","b","h","nb","phi","st","fe"].forEach(function(k){
+    $(k).addEventListener("input", function(){
+      var v = Number(this.value);
+      if(!isFinite(v) || v <= 0) return;
+      P[k] = v; refresh();
+    });
+  });
+
+  document.querySelectorAll(".tab").forEach(function(t){
+    t.addEventListener("click", function(){
+      document.querySelectorAll(".tab").forEach(function(o){ o.setAttribute("aria-selected", "false"); });
+      t.setAttribute("aria-selected", "true");
+      view = t.dataset.view;
+      draw();
+    });
+  });
+
+  $("export").addEventListener("click", function(){
+    var r = refresh();
+    var rows = [
+      ["Ouvrage","Poutre 01"],
+      ["Portee (m)",P.L],["Largeur b (cm)",P.b],["Hauteur h (cm)",P.h],
+      ["Barres tendues",P.nb],["Diametre (mm)",P.phi],["Cadres st (cm)",P.st],["Acier fe (MPa)",P.fe],
+      ["Hauteur utile d (cm)",r.d.toFixed(1)],
+      ["Volume beton (m3)",r.vol.toFixed(3)],
+      ["Acier total (kg)",r.steel.toFixed(1)],
+      ["Section As (cm2)",r.As.toFixed(2)],
+      ["As min BAEL (cm2)",r.AsMin.toFixed(2)],
+      ["Nombre de cadres",r.nStir]
+    ];
+    var csv = rows.map(function(x){ return x[0] + ";" + String(x[1]).replace(".", ","); }).join("\r\n");
+    var blob = new Blob(["\ufeff" + csv], {type:"text/csv;charset=utf-8;"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "tascad-metre-poutre-01.csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  });
+
+  var ICONS = {
+    beam: '<rect x="30" y="60" width="180" height="40" fill="#fff" stroke="#101418" stroke-width="2"/><line x1="30" y1="80" x2="210" y2="80" stroke="#c9ccd1" stroke-dasharray="8 6"/>',
+    column: '<rect x="95" y="30" width="50" height="100" fill="#fff" stroke="#101418" stroke-width="2"/><circle cx="110" cy="50" r="5" fill="#0b6e4f"/><circle cx="130" cy="50" r="5" fill="#0b6e4f"/><circle cx="110" cy="110" r="5" fill="#0b6e4f"/><circle cx="130" cy="110" r="5" fill="#0b6e4f"/>',
+    slab: '<rect x="30" y="45" width="180" height="70" fill="#fff" stroke="#101418" stroke-width="2"/><path d="M30 45h180M30 115h180" stroke="#0b6e4f" stroke-width="1" opacity=".5"/><path d="M60 45v70M90 45v70M120 45v70M150 45v70M180 45v70" stroke="#0b6e4f" stroke-width="1" opacity=".35"/>',
+    footing: '<path d="M55 110h130l-18-40H73z" fill="#fff" stroke="#101418" stroke-width="2"/><rect x="108" y="40" width="24" height="30" fill="#fff" stroke="#101418" stroke-width="2"/><path d="M60 110h120" stroke="#0b6e4f" stroke-width="2"/>'
+  };
+  document.querySelectorAll(".thumb").forEach(function(t){
+    var svg = svgEl("svg", {viewBox:"0 0 240 160"});
+    svg.innerHTML = ICONS[t.dataset.icon] || "";
+    t.appendChild(svg);
+  });
+
+  var form = $("demoForm");
+  form.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var ok = true;
+    function check(id, test){
+      var f = $(id).closest(".fl");
+      var good = test($(id).value.trim());
+      f.classList.toggle("invalid", !good);
+      if(!good) ok = false;
+    }
+    check("nom", function(v){ return v.length > 1; });
+    check("ville", function(v){ return v.length > 1; });
+    check("mail", function(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); });
+    if(!ok) return;
+    var data = { nom:$("nom").value.trim(), org:$("org").value.trim(), ville:$("ville").value.trim(),
+                 type:$("type").value, mail:$("mail").value.trim(), at:new Date().toISOString() };
+    try{
+      var all = JSON.parse(localStorage.getItem("tascad-demos") || "[]");
+      all.push(data); localStorage.setItem("tascad-demos", JSON.stringify(all));
+    }catch(e){}
+    $("sentTxt").textContent = "Cette page est une maquette : aucune demande n'est envoyée à un serveur. Votre saisie est gardée dans ce navigateur (" + data.mail + ").";
+    $("sent").style.display = "grid";
+    form.querySelector("button[type=submit]").style.display = "none";
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>
